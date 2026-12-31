@@ -31,6 +31,20 @@ class _PlayerState extends State<Player> {
   late int _currentIndex;
   bool _showBanner = false;
   Timer? _bannerTimer;
+  late BetterPlayerController _controller;
+
+  static const _userAgent =
+      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+
+  static const _bufferingConfig = BetterPlayerBufferingConfiguration(
+    // ExoPlayer defaults are 50s min/max — far too high for live TV.
+    // These values keep latency low while handling normal network jitter.
+    minBufferMs: 5000,
+    maxBufferMs: 15000,
+    bufferForPlaybackMs: 1500,
+    bufferForPlaybackAfterRebufferMs: 3000,
+  );
 
   final _playerConfig = BetterPlayerConfiguration(
     autoPlay: true,
@@ -55,18 +69,31 @@ class _PlayerState extends State<Player> {
     ),
   );
 
+  BetterPlayerDataSource _dataSource(String url) => BetterPlayerDataSource(
+        BetterPlayerDataSourceType.network,
+        url,
+        liveStream: true,
+        headers: const {'User-Agent': _userAgent},
+        bufferingConfiguration: _bufferingConfig,
+      );
+
   @override
   void initState() {
     super.initState();
     _urls = widget.channelUrls ?? [widget.video_url];
     _names = widget.channelNames ?? [];
     _currentIndex = widget.initialIndex ?? 0;
+    _controller = BetterPlayerController(
+      _playerConfig,
+      betterPlayerDataSource: _dataSource(_currentUrl),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _triggerBanner());
   }
 
   @override
   void dispose() {
     _bannerTimer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -85,6 +112,7 @@ class _PlayerState extends State<Player> {
 
   void _switchChannel(int newIndex) {
     setState(() => _currentIndex = newIndex);
+    _controller.setupDataSource(_dataSource(_currentUrl));
     _triggerBanner();
   }
 
@@ -113,11 +141,7 @@ class _PlayerState extends State<Player> {
           body: Stack(
             children: [
               SizedBox.expand(
-                key: ValueKey(_currentUrl),
-                child: BetterPlayer.network(
-                  _currentUrl,
-                  betterPlayerConfiguration: _playerConfig,
-                ),
+                child: BetterPlayer(controller: _controller),
               ),
               Positioned(
                 left: 0,
