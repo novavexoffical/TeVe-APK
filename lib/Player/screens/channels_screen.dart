@@ -211,11 +211,13 @@ class _ChannelScreenState extends State<ChannelScreen> {
     final playable = filteredModels.where(_isPlayable).toList();
     final index = playable.indexWhere((c) => c.url?.trim() == streamUrl);
     final urls = playable.map((c) => c.url!.trim()).toList();
+    final names = playable.map((c) => c.name ?? 'Unknown').toList();
 
     Navigator.push(context, MaterialPageRoute(builder: (_) {
       return Player(
         video_url: streamUrl,
         channelUrls: urls,
+        channelNames: names,
         initialIndex: index >= 0 ? index : 0,
       );
     }));
