@@ -80,9 +80,9 @@ class _PlayerState extends State<Player> {
         child: Scaffold(
           backgroundColor: Colors.black,
           body: SizedBox.expand(
+            key: ValueKey(_currentUrl),
             child: BetterPlayer.network(
               _currentUrl,
-              key: ValueKey(_currentUrl),
               betterPlayerConfiguration: _playerConfig,
             ),
           ),
