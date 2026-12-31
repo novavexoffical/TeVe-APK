@@ -29,17 +29,11 @@ class _PlayerState extends State<Player> {
       DeviceOrientation.landscapeRight,
     ],
     controlsConfiguration: BetterPlayerControlsConfiguration(
-      textColor: Colors.white,
-      iconsColor: Colors.white,
-      enableFullscreen: true,
-      overflowModalColor: Colors.transparent,
-      backgroundColor: Colors.transparent,
+      showControls: false,
       loadingWidget: Center(
         child: LoadingAnimationWidget.fourRotatingDots(
             color: TeveTheme.logoLightColor, size: 30),
       ),
-      showControlsOnInitialize: true,
-      showControls: true,
     ),
   );
 
