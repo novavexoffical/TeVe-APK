@@ -10,6 +10,9 @@ on:
       - master
       - main
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -36,9 +39,21 @@ jobs:
       - name: Build release APK (universal Fire TV friendly)
         run: flutter build apk --release --target-platform android-arm,android-arm64
 
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk teve.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: teve-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          path: teve.apk
           if-no-files-found: error
+
+      - name: Publish latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          body: "Latest TeVe APK — built automatically from master."
+          files: teve.apk
+          prerelease: false
